@@ -2,9 +2,9 @@
 
 | | Name |
 |---|---|
-| **A** | _Name eintragen_ |
-| **B** | _Name eintragen_ |
-| **C** | _Name eintragen_ |
+| **A** | _Noah Bellinghausen_ |
+| **B** | _Justus Hartmann_ |
+| **C** | _Philipp Weber_ |
 
 **So benutzt ihr die Datei:** Auf GitHub die Datei öffnen → Stift-Symbol (Bearbeiten).
 Fertige Punkte von `- [ ]` auf `- [x]` ändern, in der Übersicht den Status anpassen → „Commit changes“.
