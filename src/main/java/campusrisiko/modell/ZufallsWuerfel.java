@@ -12,7 +12,6 @@ public class ZufallsWuerfel implements Wuerfel {
 
     @Override
     public int wuerfeln() {
-        // TODO B
-        return 1;
+        return zufall.nextInt(6) + 1;
     }
 }

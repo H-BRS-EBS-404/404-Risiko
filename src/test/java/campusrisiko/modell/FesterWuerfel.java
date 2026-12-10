@@ -8,12 +8,13 @@ public class FesterWuerfel implements Wuerfel {
     private final Deque<Integer> werte = new ArrayDeque<>();
 
     public FesterWuerfel(int... werte) {
-        // TODO B
+        for (int wert : werte) {
+            this.werte.addLast(wert);
+        }
     }
 
     @Override
     public int wuerfeln() {
-        // TODO B
-        return 1;
+        return werte.isEmpty() ? 1 : werte.removeFirst();
     }
 }
