@@ -1,5 +1,7 @@
 package campusrisiko.modell;
 
+import java.util.Arrays;
+
 public class KampfErgebnis {
 
     private final int[] wuerfeAngreifer;
@@ -16,8 +18,10 @@ public class KampfErgebnis {
     }
 
     public String getBeschreibung() {
-        // TODO B
-        return "";
+        return "Angreifer " + Arrays.toString(wuerfeAngreifer)
+                + " vs. Verteidiger " + Arrays.toString(wuerfeVerteidiger)
+                + " -> Verluste: Angreifer -" + verlusteAngreifer
+                + ", Verteidiger -" + verlusteVerteidiger;
     }
 
     public int getVerlusteAngreifer() {
