@@ -22,3 +22,4 @@ public enum Symbol {
         return wertBeiDreiGleichen;
     }
 }
+

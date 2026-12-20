@@ -10,13 +10,12 @@ public class RaumAnzahlMission extends Mission {
 
     @Override
     public String getBeschreibung() {
-        // TODO C
-        return "";
+        return "Halte " + anzahl + " Räume";
     }
 
     @Override
     public boolean istErfuellt(Fachbereich fachbereich, Campus campus) {
-        // TODO C
-        return false;
+        return fachbereich != null && campus != null
+                && campus.zaehleRaeume(fachbereich) >= anzahl;
     }
 }

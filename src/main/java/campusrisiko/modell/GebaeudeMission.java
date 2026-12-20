@@ -12,13 +12,13 @@ public class GebaeudeMission extends Mission {
 
     @Override
     public String getBeschreibung() {
-        // TODO C
-        return "";
+        return "Halte " + erstesGebaeude.getName() + " und " + zweitesGebaeude.getName();
     }
 
     @Override
     public boolean istErfuellt(Fachbereich fachbereich, Campus campus) {
-        // TODO C
-        return false;
+        return fachbereich != null
+                && erstesGebaeude.wirdKomplettGehaltenVon(fachbereich)
+                && zweitesGebaeude.wirdKomplettGehaltenVon(fachbereich);
     }
 }

@@ -13,22 +13,36 @@ public class Fachbereich {
     private Mission mission;
     private boolean ausgeschieden;
 
+
     public Fachbereich(String name, Color farbe) {
         this.name = name;
         this.farbe = farbe;
     }
 
+    public java.util.List<Campuskarte> getKarten() {
+        return getHandkarten();
+    }
+
     public void nimmKarte(Campuskarte karte) {
-        // TODO C
+        if (karte != null && !handkarten.contains(karte)) {
+            handkarten.add(karte);
+        }
     }
 
-    public void gibKartenAb(List<Campuskarte> karten) {
-        // TODO C
+    public void fuegeKarteHinzu(Campuskarte karte) {
+        nimmKarte(karte);
     }
 
-    public List<Campuskarte> gibAlleKartenAb() {
-        // TODO C
-        return new ArrayList<>();
+    public void entferneKarte(Campuskarte karte) {
+        if (karte != null) {
+            handkarten.remove(karte);
+        }
+    }
+
+    public void entferneKarten(java.util.List<Campuskarte> zuEntfernen) {
+        if (zuEntfernen != null) {
+            handkarten.removeAll(zuEntfernen);
+        }
     }
 
     public List<Campuskarte> getHandkarten() {

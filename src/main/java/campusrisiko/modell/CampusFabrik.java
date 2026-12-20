@@ -19,7 +19,21 @@ public final class CampusFabrik {
     }
 
     public static List<Mission> erstelleMissionen(Campus campus) {
-        // TODO C
-        return new ArrayList<>();
+        List<Mission> missionen = new ArrayList<>();
+        if (campus == null) {
+            return missionen;
+        }
+        Gebaeude bBogen = campus.findeGebaeude(B_BOGEN);
+        Gebaeude nordost = campus.findeGebaeude(NORDOST);
+        if (bBogen != null && nordost != null) {
+            missionen.add(new GebaeudeMission(bBogen, nordost));
+        }
+        missionen.add(new RaumAnzahlMission(12));
+        Raum a1 = campus.findeRaum("A1");
+        Raum h = campus.findeRaum("H");
+        if (a1 != null && h != null) {
+            missionen.add(new SchluesselraumMission(List.of(a1, h)));
+        }
+        return missionen;
     }
 }

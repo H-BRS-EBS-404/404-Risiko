@@ -13,13 +13,26 @@ public class SchluesselraumMission extends Mission {
 
     @Override
     public String getBeschreibung() {
-        // TODO C
-        return "";
+        StringBuilder text = new StringBuilder("Halte ");
+        for (int i = 0; i < raeume.size(); i++) {
+            if (i > 0) {
+                text.append(i == raeume.size() - 1 ? " und " : ", ");
+            }
+            text.append(raeume.get(i).getName());
+        }
+        return text.toString();
     }
 
     @Override
     public boolean istErfuellt(Fachbereich fachbereich, Campus campus) {
-        // TODO C
-        return false;
+        if (fachbereich == null || raeume.isEmpty()) {
+            return false;
+        }
+        for (Raum raum : raeume) {
+            if (raum.getBesitzer() != fachbereich) {
+                return false;
+            }
+        }
+        return true;
     }
 }

@@ -1,5 +1,6 @@
 package campusrisiko.gui;
 
+import campusrisiko.modell.Campuskarte;
 import campusrisiko.modell.Fachbereich;
 import campusrisiko.modell.Phase;
 import campusrisiko.modell.Raum;
@@ -8,10 +9,15 @@ import campusrisiko.modell.SpielBeobachter;
 import campusrisiko.modell.UngueltigerZugException;
 
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class SpielFenster extends JFrame implements SpielBeobachter {
 
@@ -66,7 +72,14 @@ public class SpielFenster extends JFrame implements SpielBeobachter {
     }
 
     private void verbindeKartenButtons() {
-        // TODO C
+        btnTauschen.addActionListener(e -> {
+            try {
+                tauscheMitDialog();
+            } catch (UngueltigerZugException exception) {
+                txtFehler.setText(exception.getMessage());
+            }
+        });
+        btnGeheim.addActionListener(e -> zeigeGeheimeInfos());
     }
 
     private void raumGeklickt(Raum raum) {
@@ -94,15 +107,47 @@ public class SpielFenster extends JFrame implements SpielBeobachter {
     }
 
     private void tauscheMitDialog() throws UngueltigerZugException {
-        // TODO C
+        Fachbereich aktuell = spiel.getAktuellerFachbereich();
+        List<Campuskarte> hand = aktuell.getHandkarten();
+        if (hand.isEmpty()) {
+            throw new UngueltigerZugException("Die Hand enthält keine Karten");
+        }
+
+        JCheckBox[] auswahl = new JCheckBox[hand.size()];
+        JPanel panel = new JPanel();
+        panel.setLayout(new java.awt.GridLayout(hand.size(), 1));
+        for (int i = 0; i < hand.size(); i++) {
+            auswahl[i] = new JCheckBox(hand.get(i).toString());
+            panel.add(auswahl[i]);
+        }
+
+        int bestaetigt = JOptionPane.showConfirmDialog(this, panel,
+                "Karten tauschen", JOptionPane.OK_CANCEL_OPTION);
+        if (bestaetigt != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        List<Campuskarte> ausgewaehlt = new ArrayList<>();
+        for (int i = 0; i < auswahl.length; i++) {
+            if (auswahl[i].isSelected()) {
+                ausgewaehlt.add(hand.get(i));
+            }
+        }
+        spiel.tauscheKarten(ausgewaehlt);
     }
 
     private void zeigeGeheimeInfos() {
-        // TODO C
+        Fachbereich aktuell = spiel.getAktuellerFachbereich();
+        String text = "Handkarten: " + aktuell.getHandkarten()
+                + "\nMission: " + aktuell.getMission();
+        JOptionPane.showMessageDialog(this, text, "Meine Karten & Mission",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void zeigeSpielende(Fachbereich sieger, String grund) {
-        // TODO C
+        JOptionPane.showMessageDialog(this,
+                "Gewinner: " + sieger + "\nGrund: " + grund,
+                "Spiel beendet", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void fuehreAus(Spielaktion aktion) {

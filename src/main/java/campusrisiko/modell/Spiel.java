@@ -73,7 +73,24 @@ public class Spiel {
     // Karten
 
     public void tauscheKarten(List<Campuskarte> auswahl) throws UngueltigerZugException {
-        // TODO C
+        pruefeLaeuft();
+        Fachbereich aktuell = getAktuellerFachbereich();
+        if (auswahl == null || auswahl.size() != 3) {
+            throw new UngueltigerZugException("Zum Tauschen werden genau drei Karten benötigt");
+        }
+        for (Campuskarte karte : auswahl) {
+            if (!aktuell.getHandkarten().contains(karte)) {
+                throw new UngueltigerZugException("Alle Karten müssen der eigenen Hand gehören");
+            }
+        }
+        int wert = Kartentausch.wertDesSets(auswahl);
+        if (wert <= 0) {
+            throw new UngueltigerZugException("Die ausgewählten Karten bilden kein gültiges Set");
+        }
+        aktuell.entferneKarten(auswahl);
+        kartenstapel.legeZurueck(auswahl);
+        verbleibendeVerstaerkung += wert;
+        benachrichtigeAenderung();
     }
 
     // Angreifen
@@ -130,27 +147,72 @@ public class Spiel {
     // Missionen und Spielende
 
     private void verteileMissionen(List<Mission> missionen) {
-        // TODO C
+        if (missionen == null || missionen.isEmpty()) {
+            return;
+        }
+        List<Mission> gemischt = new ArrayList<>(missionen);
+        Collections.shuffle(gemischt, zufall);
+        for (int i = 0; i < fachbereiche.size() && i < gemischt.size(); i++) {
+            fachbereiche.get(i).setMission(gemischt.get(i));
+        }
     }
 
     private void gibKarteNachEroberung(Fachbereich fachbereich) {
-        // TODO C
+        if (fachbereich != null && kartenstapel != null && !kartenstapel.istLeer()) {
+            Campuskarte karte = kartenstapel.ziehe();
+            if (karte != null) {
+                fachbereich.nimmKarte(karte);
+            }
+        }
     }
 
     private void pruefeAusscheiden(Fachbereich verlierer, Fachbereich gewinner) {
-        // TODO C
+        if (verlierer == null || gewinner == null || verlierer.istAusgeschieden()) {
+            return;
+        }
+        if (campus.zaehleRaeume(verlierer) == 0) {
+            verlierer.scheideAus();
+            for (Campuskarte karte : new ArrayList<>(verlierer.getHandkarten())) {
+                verlierer.entferneKarte(karte);
+                gewinner.nimmKarte(karte);
+            }
+        }
     }
 
     private void pruefeSieg() {
-        // TODO C
+        Fachbereich aktuell = getAktuellerFachbereich();
+        if (aktuell.getMission() != null && aktuell.getMission().istErfuellt(aktuell, campus)) {
+            beende(aktuell, "Mission erfüllt");
+            return;
+        }
+        if (campus.zaehleRaeume(aktuell) == campus.getAlleRaeume().size()) {
+            beende(aktuell, "Alle Räume erobert");
+        }
     }
 
     private void pruefeRundenlimit() {
-        // TODO C
+        if (runde > MAX_RUNDEN) {
+            Fachbereich gewinner = null;
+            int besteAnzahl = -1;
+            for (Fachbereich fachbereich : fachbereiche) {
+                int anzahl = campus.zaehleRaeume(fachbereich);
+                if (anzahl > besteAnzahl) {
+                    besteAnzahl = anzahl;
+                    gewinner = fachbereich;
+                }
+            }
+            beende(gewinner, "Rundenlimit erreicht");
+        }
     }
 
     private void beende(Fachbereich gewinner, String grund) {
-        // TODO C
+        beendet = true;
+        sieger = gewinner;
+        melde(grund);
+        for (SpielBeobachter beobachter : beobachter) {
+            beobachter.spielBeendet(gewinner, grund);
+        }
+        benachrichtigeAenderung();
     }
 
     // Hilfsmethoden

@@ -10,17 +10,6 @@ public class Campuskarte {
         this.symbol = symbol;
     }
 
-    public boolean istJoker() {
-        // TODO C
-        return false;
-    }
-
-    @Override
-    public String toString() {
-        // TODO C
-        return "";
-    }
-
     public Raum getRaum() {
         return raum;
     }
@@ -28,4 +17,17 @@ public class Campuskarte {
     public Symbol getSymbol() {
         return symbol;
     }
+
+    public boolean istJoker() {
+        return symbol == Symbol.SEMESTERTICKET;
+    }
+
+    @Override
+    public String toString() {
+        if (istJoker()) {
+            return "Joker";
+        }
+        return raum + " (" + symbol + ")";
+    }
 }
+
