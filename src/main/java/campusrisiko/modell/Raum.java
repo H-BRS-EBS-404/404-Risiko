@@ -21,20 +21,29 @@ public class Raum {
     }
 
     public void verbindeMit(Raum anderer) {
-        // TODO A
+    if (anderer == this || nachbarn.contains(anderer)) {
+        return;
+    }
+    nachbarn.add(anderer);
+    anderer.nachbarn.add(this);
     }
 
     public boolean istNachbarVon(Raum anderer) {
-        // TODO A
-        return false;
+    return nachbarn.contains(anderer);
     }
 
     public void fuegeStudierendeHinzu(int anzahl) {
-        // TODO A
+    if (anzahl < 0) {
+        throw new IllegalArgumentException("Anzahl darf nicht negativ sein");
+    }
+    studierende = studierende + anzahl;
     }
 
     public void entferneStudierende(int anzahl) {
-        // TODO A
+    if (anzahl < 0 || anzahl > studierende) {
+        throw new IllegalArgumentException("So viele Studierende sind nicht im Raum");
+    }
+    studierende = studierende - anzahl;
     }
 
     public List<Raum> getNachbarn() {

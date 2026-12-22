@@ -16,12 +16,20 @@ public class Gebaeude {
     }
 
     public void fuegeRaumHinzu(Raum raum) {
-        // TODO A
+        raeume.add(raum);
+        raum.setGebaeude(this);
     }
 
     public boolean wirdKomplettGehaltenVon(Fachbereich fachbereich) {
-        // TODO A
-        return false;
+        if (raeume.isEmpty()) {
+            return false;
+        }
+        for (Raum raum : raeume) {
+            if (raum.getBesitzer() != fachbereich) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public String getName() {

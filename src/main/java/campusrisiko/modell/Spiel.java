@@ -29,7 +29,12 @@ public class Spiel {
 
     public Spiel(Campus campus, List<Mission> missionen, List<Fachbereich> fachbereiche,
                  Wuerfel wuerfel, Random zufall) {
-        // TODO A: Anzahl Fachbereiche und Missionen prüfen
+                if (fachbereiche.size() < 2 || fachbereiche.size() > 4) {
+            throw new IllegalArgumentException("Es können 2 bis 4 Fachbereiche mitspielen.");
+        }
+        if (missionen.size() < fachbereiche.size()) {
+            throw new IllegalArgumentException("Es gibt zu wenige Missionen für alle Fachbereiche.");
+        }
         this.campus = campus;
         this.fachbereiche = new ArrayList<>(fachbereiche);
         this.kampf = new Kampf(wuerfel);
@@ -45,29 +50,78 @@ public class Spiel {
     // Aufbau und Verstärken
 
     private void verteileRaeume() {
-        // TODO A
+        List<Raum> raeume = new ArrayList<>(campus.getAlleRaeume());
+        Collections.shuffle(raeume, zufall);
+        for (int i = 0; i < raeume.size(); i++) {
+            Raum raum = raeume.get(i);
+            raum.setBesitzer(fachbereiche.get(i % fachbereiche.size()));
+            raum.setStudierende(1);
+        }
     }
 
     private void verteileStartStudierende() {
-        // TODO A
+        int start = startStudierendeProFachbereich();
+        for (Fachbereich fachbereich : fachbereiche) {
+            List<Raum> eigene = campus.getRaeumeVon(fachbereich);
+            int rest = start - eigene.size();
+            for (int i = 0; i < rest; i++) {
+                eigene.get(zufall.nextInt(eigene.size())).fuegeStudierendeHinzu(1);
+            }
+        }
     }
 
     private int startStudierendeProFachbereich() {
-        // TODO A
-        return 0;
+        switch (fachbereiche.size()) {
+            case 2:
+                return 24;
+            case 3:
+                return 20;
+            default:
+                return 16;
+        }
     }
 
     public int berechneVerstaerkung(Fachbereich fachbereich) {
-        // TODO A
-        return 0;
+        int anzahl = campus.zaehleRaeume(fachbereich) / 3;
+        if (anzahl < MIN_VERSTAERKUNG) {
+            anzahl = MIN_VERSTAERKUNG;
+        }
+        for (Gebaeude gebaeude : campus.getGebaeude()) {
+            if (gebaeude.wirdKomplettGehaltenVon(fachbereich)) {
+                anzahl = anzahl + gebaeude.getBonus();
+            }
+        }
+        return anzahl;
     }
 
     public void setzeStudierende(Raum raum, int anzahl) throws UngueltigerZugException {
-        // TODO A
+        pruefeLaeuft();
+        pruefePhase(Phase.VERSTAERKEN);
+        if (raum.getBesitzer() != getAktuellerFachbereich()) {
+            throw new UngueltigerZugException("Du kannst nur in eigene Räume setzen.");
+        }
+        if (anzahl < 1 || anzahl > verbleibendeVerstaerkung) {
+            throw new UngueltigerZugException("Du hast nur noch " + verbleibendeVerstaerkung + " Studierende zum Verteilen.");
+        }
+        raum.fuegeStudierendeHinzu(anzahl);
+        verbleibendeVerstaerkung = verbleibendeVerstaerkung - anzahl;
+        if (verbleibendeVerstaerkung == 0) {
+            phase = Phase.ANGREIFEN;
+            melde("Alle Studierenden verteilt. Jetzt kannst du angreifen.");
+        }
+        benachrichtigeAenderung();
     }
 
     private void beginneZug() {
-        // TODO A
+        Fachbereich fachbereich = getAktuellerFachbereich();
+        phase = Phase.VERSTAERKEN;
+        hatInDiesemZugErobert = false;
+        verbleibendeVerstaerkung = berechneVerstaerkung(fachbereich);
+
+        benachrichtigeZugwechsel(fachbereich);
+        melde("Runde " + runde + ": " + fachbereich + " ist dran und hat "
+                + verbleibendeVerstaerkung + " neue Studierende.");
+        benachrichtigeAenderung();
     }
 
     // Karten
@@ -218,11 +272,15 @@ public class Spiel {
     // Hilfsmethoden
 
     private void pruefeLaeuft() throws UngueltigerZugException {
-        // TODO A
+        if (beendet) {
+            throw new UngueltigerZugException("Das Spiel ist vorbei.");
+        }
     }
 
     private void pruefePhase(Phase erwartet) throws UngueltigerZugException {
-        // TODO A
+        if (phase != erwartet) {
+            throw new UngueltigerZugException("Das geht nur in der Phase \"" + erwartet.getAnzeigename() + "\".");
+        }
     }
 
     public void fuegeBeobachterHinzu(SpielBeobachter neuerBeobachter) {
@@ -230,15 +288,21 @@ public class Spiel {
     }
 
     private void benachrichtigeAenderung() {
-        // TODO A
+        for (SpielBeobachter b : beobachter) {
+            b.spielGeaendert();
+        }
     }
 
     private void benachrichtigeZugwechsel(Fachbereich fachbereich) {
-        // TODO A
+        for (SpielBeobachter b : beobachter) {
+            b.zugGewechselt(fachbereich);
+        }
     }
 
     private void melde(String text) {
-        // TODO A
+        for (SpielBeobachter b : beobachter) {
+            b.meldung(text);
+        }
     }
 
     // Getter
