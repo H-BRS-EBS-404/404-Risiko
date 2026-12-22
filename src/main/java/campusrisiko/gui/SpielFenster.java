@@ -8,13 +8,19 @@ import campusrisiko.modell.Spiel;
 import campusrisiko.modell.SpielBeobachter;
 import campusrisiko.modell.UngueltigerZugException;
 
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.SwingUtilities;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,10 +54,12 @@ public class SpielFenster extends JFrame implements SpielBeobachter {
     private Raum auswahlStart;
     private Raum auswahlZiel;
 
-    public SpielFenster(Spiel spiel) {
-        super("404-Risiko");
-        this.spiel = spiel;
-        // TODO A
+    public void starte() {
+        Fachbereich erster = spiel.getAktuellerFachbereich();
+        meldung("Willkommen bei 404-Risiko! Jeder Fachbereich hat eine geheime Mission.");
+        meldung("Runde 1: " + erster + " beginnt und hat "
+                + spiel.getVerbleibendeVerstaerkung() + " neue Studierende.");
+        SwingUtilities.invokeLater(() -> zeigeUebergabe(erster));
     }
 
     public void starte() {
@@ -59,12 +67,71 @@ public class SpielFenster extends JFrame implements SpielBeobachter {
     }
 
     private JPanel erstelleSeitenleiste() {
-        // TODO A
-        return new JPanel();
+        JPanel leiste = new JPanel(new BorderLayout(0, 8));
+        leiste.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        leiste.setPreferredSize(new Dimension(290, 675));
+
+        JPanel oben = new JPanel();
+        oben.setLayout(new BoxLayout(oben, BoxLayout.Y_AXIS));
+
+        lblFachbereich.setFont(new Font("SansSerif", Font.BOLD, 20));
+        lblRunde.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        lblPhase.setFont(new Font("SansSerif", Font.BOLD, 14));
+        lblVerstaerkung.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        richteTextfeldEin(txtHinweis, 4, new Color(0x333333));
+        richteTextfeldEin(txtFehler, 3, new Color(0xB91C1C));
+
+        fuegeEin(oben, lblFachbereich, 4);
+        fuegeEin(oben, lblRunde, 2);
+        fuegeEin(oben, lblPhase, 2);
+        fuegeEin(oben, lblVerstaerkung, 8);
+        fuegeEin(oben, txtHinweis, 6);
+
+        JButton[] buttons = {btnTauschen, btnAlleSetzen, btnAngreifen, btnBlitz,
+                btnAngriffBeenden, btnVerschieben, btnZugBeenden, btnGeheim};
+        for (JButton button : buttons) {
+            button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+            fuegeEin(oben, button, 4);
+        }
+        fuegeEin(oben, txtFehler, 0);
+
+        protokoll.setEditable(false);
+        protokoll.setLineWrap(true);
+        protokoll.setWrapStyleWord(true);
+        protokoll.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        JScrollPane scroll = new JScrollPane(protokoll);
+        scroll.setBorder(BorderFactory.createTitledBorder("Spielprotokoll"));
+
+        leiste.add(oben, BorderLayout.NORTH);
+        leiste.add(scroll, BorderLayout.CENTER);
+        return leiste;
+    }
+
+    private void richteTextfeldEin(JTextArea feld, int zeilen, Color farbe) {
+        feld.setRows(zeilen);
+        feld.setLineWrap(true);
+        feld.setWrapStyleWord(true);
+        feld.setEditable(false);
+        feld.setFocusable(false);
+        feld.setOpaque(false);
+        feld.setForeground(farbe);
+        feld.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        feld.setMaximumSize(new Dimension(262, zeilen * 18));
+    }
+
+    private void fuegeEin(JPanel panel, JComponent teil, int abstandDanach) {
+        teil.setAlignmentX(LEFT_ALIGNMENT);
+        panel.add(teil);
+        panel.add(Box.createVerticalStrut(abstandDanach));
     }
 
     private void verbindeVerstaerkenButtons() {
-        // TODO A
+        btnAlleSetzen.addActionListener(e -> fuehreAus(() -> {
+            if (auswahlStart == null) {
+                throw new UngueltigerZugException("Wähle zuerst einen eigenen Raum aus.");
+            }
+            spiel.setzeStudierende(auswahlStart, spiel.getVerbleibendeVerstaerkung());
+        }));
     }
 
     private void verbindeKampfButtons() {
@@ -82,8 +149,19 @@ public class SpielFenster extends JFrame implements SpielBeobachter {
         btnGeheim.addActionListener(e -> zeigeGeheimeInfos());
     }
 
-    private void raumGeklickt(Raum raum) {
-        // TODO A
+     private void raumGeklickt(Raum raum) {
+        if (spiel.istBeendet()) {
+            return;
+        }
+        Phase phase = spiel.getPhase();
+        if (phase == Phase.VERSTAERKEN) {
+            setzeAuswahl(raum, null);
+            fuehreAus(() -> spiel.setzeStudierende(raum, 1));
+        } else if (phase == Phase.ANGREIFEN) {
+            waehleRaumBeimAngriff(raum);
+        } else {
+            waehleRaumBeimVerschieben(raum);
+        }
     }
 
     private void waehleRaumBeimAngriff(Raum raum) {
@@ -150,44 +228,94 @@ public class SpielFenster extends JFrame implements SpielBeobachter {
                 "Spiel beendet", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void fuehreAus(Spielaktion aktion) {
-        // TODO A
+     private void fuehreAus(Spielaktion aktion) {
+        try {
+            txtFehler.setText("");
+            aktion.ausfuehren();
+        } catch (UngueltigerZugException ex) {
+            txtFehler.setText(ex.getMessage());
+        }
+        aktualisiere();
     }
 
     private void setzeAuswahl(Raum start, Raum ziel) {
-        // TODO A
+        auswahlStart = start;
+        auswahlZiel = ziel;
+        kartenPanel.setMarkierung(start, ziel);
     }
 
     private void aktualisiere() {
-        // TODO A
+        Fachbereich f = spiel.getAktuellerFachbereich();
+        Phase phase = spiel.getPhase();
+        boolean laeuft = !spiel.istBeendet();
+
+        lblFachbereich.setText(f.getName());
+        lblFachbereich.setForeground(f.getFarbe());
+        lblRunde.setText("Runde " + spiel.getRunde() + " von " + Spiel.MAX_RUNDEN);
+        lblPhase.setText("Phase: " + phase.getAnzeigename());
+        if (phase == Phase.VERSTAERKEN) {
+            lblVerstaerkung.setText("Noch zu verteilen: " + spiel.getVerbleibendeVerstaerkung());
+        } else {
+            lblVerstaerkung.setText("Handkarten: " + f.getHandkarten().size());
+        }
+        txtHinweis.setText(hinweisFuer(phase));
+
+        btnTauschen.setEnabled(laeuft && phase == Phase.VERSTAERKEN);
+        btnAlleSetzen.setEnabled(laeuft && phase == Phase.VERSTAERKEN);
+        btnAngreifen.setEnabled(laeuft && phase == Phase.ANGREIFEN);
+        btnBlitz.setEnabled(laeuft && phase == Phase.ANGREIFEN);
+        btnAngriffBeenden.setEnabled(laeuft && phase == Phase.ANGREIFEN);
+        btnVerschieben.setEnabled(laeuft && phase == Phase.VERSCHIEBEN);
+        btnZugBeenden.setEnabled(laeuft && phase != Phase.VERSTAERKEN);
+        btnGeheim.setEnabled(laeuft);
+
+        kartenPanel.aktualisiere();
     }
 
     private String hinweisFuer(Phase phase) {
-        // TODO A
-        return "";
+        if (spiel.istBeendet()) {
+            return "Das Spiel ist vorbei.";
+        }
+        if (phase == Phase.VERSTAERKEN) {
+            return "Klicke auf eigene Räume, um je 1 Studierenden zu setzen "
+                    + "(oder Raum anklicken und \"Alle hier setzen\").";
+        } else if (phase == Phase.ANGREIFEN) {
+            return "1. Eigenen Raum anklicken (gelb, mind. 2 Studierende)\n"
+                    + "2. Gegnerischen Nachbarraum anklicken (rot)\n"
+                    + "3. Angreifen oder Blitzangriff";
+        } else {
+            return "Eigenen Start- und Zielraum (benachbart) anklicken, dann \"Verschieben\". "
+                    + "Oder direkt \"Zug beenden\".";
+        }
     }
 
     private void zeigeUebergabe(Fachbereich fachbereich) {
-        // TODO A
+        JOptionPane.showMessageDialog(this,
+                fachbereich.getName() + " ist dran.\n\nBitte gebt das Gerät weiter.\n"
+                        + "Karten und Mission sind geheim, die anderen schauen weg.",
+                "Spielerwechsel", JOptionPane.INFORMATION_MESSAGE);
     }
 
     @Override
     public void spielGeaendert() {
-        // TODO A
+        aktualisiere();
     }
 
     @Override
     public void meldung(String text) {
-        // TODO A
+        protokoll.append(text + "\n");
+        protokoll.setCaretPosition(protokoll.getDocument().getLength());
     }
 
     @Override
     public void zugGewechselt(Fachbereich neuerFachbereich) {
-        // TODO A
+        setzeAuswahl(null, null);
+        SwingUtilities.invokeLater(() -> zeigeUebergabe(neuerFachbereich));
     }
 
     @Override
     public void spielBeendet(Fachbereich sieger, String grund) {
-        // TODO A
+        aktualisiere();
+        SwingUtilities.invokeLater(() -> zeigeSpielende(sieger, grund));
     }
 }
