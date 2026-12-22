@@ -150,52 +150,177 @@ public class Spiel {
     // Angreifen
 
     public KampfErgebnis greifeAn(Raum von, Raum nach) throws UngueltigerZugException {
-        // TODO B
-        return null;
+        pruefeLaeuft();
+        pruefePhase(Phase.ANGREIFEN);
+        vergissEroberung();
+
+        if (von == null || nach == null) {
+            throw new UngueltigerZugException("Bitte Start- und Zielraum auswählen.");
+        }
+        if (von.getBesitzer() != getAktuellerFachbereich()) {
+            throw new UngueltigerZugException("Du kannst nur von eigenen Räumen aus angreifen.");
+        }
+        if (nach.getBesitzer() == getAktuellerFachbereich()) {
+            throw new UngueltigerZugException("Du kannst keinen eigenen Raum angreifen.");
+        }
+        if (!von.istNachbarVon(nach)) {
+            throw new UngueltigerZugException("Angriffe sind nur auf Nachbarräume erlaubt.");
+        }
+        if (von.getStudierende() < 2) {
+            throw new UngueltigerZugException("Zum Angreifen sind mindestens 2 Studierende nötig.");
+        }
+
+        int anzahlAngreifer = Math.min(3, von.getStudierende() - 1);
+        int anzahlVerteidiger = Math.min(2, nach.getStudierende());
+
+        KampfErgebnis ergebnis = kampf.wuerfle(anzahlAngreifer, anzahlVerteidiger);
+        von.entferneStudierende(ergebnis.getVerlusteAngreifer());
+        nach.entferneStudierende(ergebnis.getVerlusteVerteidiger());
+        melde(von + " greift " + nach + " an: " + ergebnis.getBeschreibung());
+
+        if (nach.getStudierende() == 0) {
+            erobere(von, nach, anzahlAngreifer);
+        }
+
+        benachrichtigeAenderung();
+        return ergebnis;
     }
 
     public void blitzangriff(Raum von, Raum nach) throws UngueltigerZugException {
-        // TODO B
+        pruefeLaeuft();
+        pruefePhase(Phase.ANGREIFEN);
+
+        greifeAn(von, nach);
+
+        while (!beendet
+                && von.getBesitzer() == getAktuellerFachbereich()
+                && nach.getBesitzer() != getAktuellerFachbereich()
+                && von.getStudierende() >= 2) {
+            greifeAn(von, nach);
+        }
     }
 
     private void erobere(Raum von, Raum nach, int nachruecken) {
-        // TODO B
+        Fachbereich verlierer = nach.getBesitzer();
+        Fachbereich gewinner = getAktuellerFachbereich();
+
+        int bewegung = Math.min(nachruecken, von.getStudierende() - 1);
+        von.entferneStudierende(bewegung);
+        nach.setBesitzer(gewinner);
+        nach.fuegeStudierendeHinzu(bewegung);
+
+        hatInDiesemZugErobert = true;
+        eroberungVon = von;
+        eroberungNach = nach;
+        melde(gewinner + " erobert " + nach + "!");
+
+        pruefeAusscheiden(verlierer, gewinner);
+        pruefeSieg();
     }
 
     public boolean kannNachruecken() {
-        // TODO B
-        return false;
+        return !beendet
+                && phase == Phase.ANGREIFEN
+                && eroberungVon != null
+                && eroberungNach != null
+                && getMaxNachruecken() > 0;
     }
 
     public int getMaxNachruecken() {
-        // TODO B
-        return 0;
+        if (eroberungVon == null) {
+            return 0;
+        }
+        return Math.max(0, eroberungVon.getStudierende() - 1);
     }
 
     public void zieheNach(int anzahl) throws UngueltigerZugException {
-        // TODO B
+        pruefeLaeuft();
+        pruefePhase(Phase.ANGREIFEN);
+
+        if (!kannNachruecken()) {
+            throw new UngueltigerZugException("Nachrücken ist nur direkt nach einer Eroberung möglich.");
+        }
+        if (anzahl < 1 || anzahl > getMaxNachruecken()) {
+            throw new UngueltigerZugException("Ungültige Anzahl zum Nachrücken (1 bis " + getMaxNachruecken() + ").");
+        }
+
+        eroberungVon.entferneStudierende(anzahl);
+        eroberungNach.fuegeStudierendeHinzu(anzahl);
+        melde(anzahl + " Studierende rücken von " + eroberungVon + " nach " + eroberungNach + " nach.");
+        vergissEroberung();
+        benachrichtigeAenderung();
     }
 
     private void vergissEroberung() {
-        // TODO B
+        eroberungVon = null;
+        eroberungNach = null;
     }
 
     public void beendeAngriff() throws UngueltigerZugException {
-        // TODO B
+        pruefeLaeuft();
+        pruefePhase(Phase.ANGREIFEN);
+        vergissEroberung();
+        phase = Phase.VERSCHIEBEN;
+        benachrichtigeAenderung();
     }
 
     // Verschieben und Zugwechsel
 
     public void verschiebe(Raum von, Raum nach, int anzahl) throws UngueltigerZugException {
-        // TODO B
+        pruefeLaeuft();
+        pruefePhase(Phase.VERSCHIEBEN);
+
+        if (von == null || nach == null) {
+            throw new UngueltigerZugException("Bitte Start- und Zielraum auswählen.");
+        }
+        if (von.getBesitzer() != getAktuellerFachbereich() || nach.getBesitzer() != getAktuellerFachbereich()) {
+            throw new UngueltigerZugException("Du kannst nur zwischen eigenen Räumen verschieben.");
+        }
+        if (von == nach || !von.istNachbarVon(nach)) {
+            throw new UngueltigerZugException("Verschieben ist nur zwischen benachbarten Räumen erlaubt.");
+        }
+        if (anzahl < 1 || anzahl > von.getStudierende() - 1) {
+            throw new UngueltigerZugException("Mindestens 1 Studierender muss im Ausgangsraum bleiben.");
+        }
+
+        von.entferneStudierende(anzahl);
+        nach.fuegeStudierendeHinzu(anzahl);
+        melde(getAktuellerFachbereich() + " verschiebt " + anzahl + " Studierende von " + von + " nach " + nach + ".");
+
+        beendeZug();
     }
 
     public void beendeZug() throws UngueltigerZugException {
-        // TODO B
+        pruefeLaeuft();
+        if (phase == Phase.VERSTAERKEN) {
+            throw new UngueltigerZugException("Bitte erst alle Verstärkungen verteilen.");
+        }
+
+        vergissEroberung();
+        if (hatInDiesemZugErobert) {
+            gibKarteNachEroberung(getAktuellerFachbereich());
+        }
+
+        naechsterFachbereich();
+        if (!beendet) {
+            beginneZug();
+        }
     }
 
     private void naechsterFachbereich() {
-        // TODO B
+        for (int i = 0; i < fachbereiche.size(); i++) {
+            aktuellerIndex = (aktuellerIndex + 1) % fachbereiche.size();
+            if (aktuellerIndex == 0) {
+                runde++;
+                pruefeRundenlimit();
+                if (beendet) {
+                    return;
+                }
+            }
+            if (!fachbereiche.get(aktuellerIndex).istAusgeschieden()) {
+                return;
+            }
+        }
     }
 
     // Missionen und Spielende

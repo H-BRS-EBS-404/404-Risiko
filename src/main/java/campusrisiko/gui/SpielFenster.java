@@ -25,6 +25,11 @@ import javax.swing.SwingUtilities;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+
 public class SpielFenster extends JFrame implements SpielBeobachter {
 
     private interface Spielaktion {
@@ -54,16 +59,32 @@ public class SpielFenster extends JFrame implements SpielBeobachter {
     private Raum auswahlStart;
     private Raum auswahlZiel;
 
+    public SpielFenster(Spiel spiel) {
+        super("404-Risiko");
+        this.spiel = spiel;
+        this.kartenPanel = new KartenPanel(spiel.getCampus(), this::raumGeklickt);
+
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+        add(kartenPanel, BorderLayout.CENTER);
+        add(erstelleSeitenleiste(), BorderLayout.EAST);
+
+        verbindeVerstaerkenButtons();
+        verbindeKampfButtons();
+        verbindeKartenButtons();
+
+        spiel.fuegeBeobachterHinzu(this);
+        aktualisiere();
+        pack();
+        setResizable(false);
+        setLocationRelativeTo(null);
+    }
     public void starte() {
         Fachbereich erster = spiel.getAktuellerFachbereich();
         meldung("Willkommen bei 404-Risiko! Jeder Fachbereich hat eine geheime Mission.");
         meldung("Runde 1: " + erster + " beginnt und hat "
                 + spiel.getVerbleibendeVerstaerkung() + " neue Studierende.");
         SwingUtilities.invokeLater(() -> zeigeUebergabe(erster));
-    }
-
-    public void starte() {
-        // TODO A
     }
 
     private JPanel erstelleSeitenleiste() {
@@ -135,7 +156,29 @@ public class SpielFenster extends JFrame implements SpielBeobachter {
     }
 
     private void verbindeKampfButtons() {
-        // TODO B
+        btnAngreifen.addActionListener(e -> fuehreAus(() -> {
+            pruefeAuswahl();
+            spiel.greifeAn(auswahlStart, auswahlZiel);
+            nachAngriff();
+        }));
+
+        btnBlitz.addActionListener(e -> fuehreAus(() -> {
+            pruefeAuswahl();
+            spiel.blitzangriff(auswahlStart, auswahlZiel);
+            nachAngriff();
+        }));
+
+        btnAngriffBeenden.addActionListener(e -> fuehreAus(() -> {
+            setzeAuswahl(null, null);
+            spiel.beendeAngriff();
+        }));
+
+        btnVerschieben.addActionListener(e -> fuehreAus(this::verschiebeMitDialog));
+
+        btnZugBeenden.addActionListener(e -> fuehreAus(() -> {
+            setzeAuswahl(null, null);
+            spiel.beendeZug();
+        }));
     }
 
     private void verbindeKartenButtons() {
@@ -165,25 +208,81 @@ public class SpielFenster extends JFrame implements SpielBeobachter {
     }
 
     private void waehleRaumBeimAngriff(Raum raum) {
-        // TODO B
+        if (raum.getBesitzer() == spiel.getAktuellerFachbereich()) {
+            setzeAuswahl(raum, null);
+        } else if (auswahlStart != null && auswahlStart.istNachbarVon(raum)) {
+            setzeAuswahl(auswahlStart, raum);
+        }
     }
 
     private void waehleRaumBeimVerschieben(Raum raum) {
-        // TODO B
+        if (raum.getBesitzer() != spiel.getAktuellerFachbereich()) {
+            return;
+        }
+        if (auswahlStart == null || auswahlStart == raum || !auswahlStart.istNachbarVon(raum)) {
+            setzeAuswahl(raum, null);
+        } else {
+            setzeAuswahl(auswahlStart, raum);
+        }
     }
 
     private void pruefeAuswahl() throws UngueltigerZugException {
-        // TODO B
+        if (auswahlStart == null || auswahlZiel == null) {
+            throw new UngueltigerZugException("Bitte zuerst Start- und Zielraum auf der Karte auswählen.");
+        }
     }
 
     private void nachAngriff() throws UngueltigerZugException {
-        // TODO B
+        if (spiel.kannNachruecken()) {
+            int max = spiel.getMaxNachruecken();
+            String eingabe = JOptionPane.showInputDialog(
+                    this,
+                    "Wie viele zusätzliche Studierende sollen nachrücken? (0 bis " + max + ")",
+                    "Nachrücken",
+                    JOptionPane.QUESTION_MESSAGE
+            );
+            if (eingabe != null && !eingabe.isBlank()) {
+                try {
+                    int anzahl = Integer.parseInt(eingabe.trim());
+                    if (anzahl != 0) {
+                        spiel.zieheNach(anzahl);
+                    }
+                } catch (NumberFormatException ex) {
+                    throw new UngueltigerZugException("Bitte eine gültige Zahl eingeben.");
+                }
+            }
+        }
+
+        if (auswahlZiel != null && auswahlZiel.getBesitzer() == spiel.getAktuellerFachbereich()) {
+            setzeAuswahl(auswahlZiel, null);
+        }
     }
 
     private void verschiebeMitDialog() throws UngueltigerZugException {
-        // TODO B
-    }
+        pruefeAuswahl();
+        int max = auswahlStart.getStudierende() - 1;
+        if (max < 1) {
+            throw new UngueltigerZugException("Im ausgewählten Startraum stehen zu wenige Studierende.");
+        }
 
+        String eingabe = JOptionPane.showInputDialog(
+                this,
+                "Wie viele Studierende von " + auswahlStart + " nach " + auswahlZiel + " verschieben? (1 bis " + max + ")",
+                "Studierende verschieben",
+                JOptionPane.QUESTION_MESSAGE
+        );
+        if (eingabe == null || eingabe.isBlank()) {
+            return;
+        }
+
+        try {
+            int anzahl = Integer.parseInt(eingabe.trim());
+            spiel.verschiebe(auswahlStart, auswahlZiel, anzahl);
+            setzeAuswahl(null, null);
+        } catch (NumberFormatException ex) {
+            throw new UngueltigerZugException("Bitte eine gültige Zahl eingeben.");
+        }
+    }
     private void tauscheMitDialog() throws UngueltigerZugException {
         Fachbereich aktuell = spiel.getAktuellerFachbereich();
         List<Campuskarte> hand = aktuell.getHandkarten();
