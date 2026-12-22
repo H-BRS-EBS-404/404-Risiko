@@ -17,27 +17,48 @@ public class Campus {
     }
 
     public List<Raum> getAlleRaeume() {
-        // TODO A
-        return new ArrayList<>();
+        List<Raum> alle = new ArrayList<>();
+        for (Gebaeude g : gebaeude) {
+            alle.addAll(g.getRaeume());
+        }
+        return alle;
     }
 
     public Raum findeRaum(String name) {
-        // TODO A
-        return null;
+        for (Raum raum : getAlleRaeume()) {
+            if (raum.getName().equals(name)) {
+                return raum;
+            }
+        }
+        throw new IllegalArgumentException("Raum nicht gefunden: " + name);
     }
 
     public Gebaeude findeGebaeude(String name) {
-        // TODO A
-        return null;
+        for (Gebaeude g : gebaeude) {
+            if (g.getName().equals(name)) {
+                return g;
+            }
+        }
+        throw new IllegalArgumentException("Gebäude nicht gefunden: " + name);
     }
 
     public int zaehleRaeume(Fachbereich fachbereich) {
-        // TODO A
-        return 0;
+        int anzahl = 0;
+        for (Raum raum : getAlleRaeume()) {
+            if (raum.getBesitzer() == fachbereich) {
+                anzahl++;
+            }
+        }
+        return anzahl;
     }
 
     public List<Raum> getRaeumeVon(Fachbereich fachbereich) {
-        // TODO A
-        return new ArrayList<>();
+        List<Raum> eigene = new ArrayList<>();
+        for (Raum raum : getAlleRaeume()) {
+            if (raum.getBesitzer() == fachbereich) {
+                eigene.add(raum);
+            }
+        }
+        return eigene;
     }
 }
