@@ -26,13 +26,13 @@ Bis dahin können B und C schon die Teile ohne Fenster bauen (B: Würfel und Kam
 | Grundgerüst | Fenster mit Karte | A | Zu tun | `Main.java`, `SpielFenster.java`, `KartenPanel.java` |
 | Grundgerüst | Observer: Fenster aktualisiert sich | A | Zu tun | `SpielBeobachter.java` |
 | Grundgerüst | Tests Grundgerüst | A | Zu tun | `CampusKarteTest.java`, `SpielTest.java` |
-| Kampf & Zugablauf | Würfel als Interface | B | Zu tun | `Wuerfel.java`, `ZufallsWuerfel.java`, `FesterWuerfel.java` |
-| Kampf & Zugablauf | Kampf auswürfeln | B | Zu tun | `Kampf.java`, `KampfErgebnis.java` |
-| Kampf & Zugablauf | Angreifen im Spiel | B | Zu tun | `Spiel.java`, `UngueltigerZugException.java` |
-| Kampf & Zugablauf | Nachrücken nach Eroberung | B | Zu tun | `Spiel.java`, `SpielFenster.java` |
-| Kampf & Zugablauf | Verschieben und Zug beenden | B | Zu tun | `Spiel.java` |
-| Kampf & Zugablauf | Buttons im Fenster | B | Zu tun | `SpielFenster.java` |
-| Kampf & Zugablauf | Tests Kampf & Zugablauf | B | Zu tun | `KampfTest.java`, `SpielTest.java` |
+| Kampf & Zugablauf | Würfel als Interface | B | fertig (wird weiterhin besser) | `Wuerfel.java`, `ZufallsWuerfel.java`, `FesterWuerfel.java` |
+| Kampf & Zugablauf | Kampf auswürfeln | B | fertig (wird weiterhin besser)| `Kampf.java`, `KampfErgebnis.java` |
+| Kampf & Zugablauf | Angreifen im Spiel | B | fertig (wird weiterhin besser) | `Spiel.java`, `UngueltigerZugException.java` |
+| Kampf & Zugablauf | Nachrücken nach Eroberung | B | Zfertig (wird weiterhin besser) | `Spiel.java`, `SpielFenster.java` |
+| Kampf & Zugablauf | Verschieben und Zug beenden | B | fertig (wird weiterhin besser) | `Spiel.java` |
+| Kampf & Zugablauf | Buttons im Fenster | B | fertig (wird weiterhin besser) | `SpielFenster.java` |
+| Kampf & Zugablauf | Tests Kampf & Zugablauf | B | fertig (wird weiterhin besser) | `KampfTest.java`, `SpielTest.java` |
 | Karten & Missionen | Karten-Klassen | C | Zu tun | `Symbol.java`, `Campuskarte.java`, `Kartenstapel.java` |
 | Karten & Missionen | Tauschregeln | C | Zu tun | `Kartentausch.java` |
 | Karten & Missionen | Karten im Spiel | C | Zu tun | `Spiel.java`, `Fachbereich.java` |
