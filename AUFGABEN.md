@@ -95,42 +95,42 @@ Status: **Zu tun** → **In Arbeit** → **Prüfen** (Pull Request offen) → **
 ## B – Kampf & Zugablauf
 
 ### Würfel als Interface (`Wuerfel.java`, `ZufallsWuerfel.java`, `FesterWuerfel.java`)
-- [ ] Interface `Wuerfel`
-- [ ] `ZufallsWuerfel` fürs Spiel
-- [ ] `FesterWuerfel` für die Tests
+- [ x ] Interface `Wuerfel`
+- [ x ] `ZufallsWuerfel` fürs Spiel
+- [ x ] `FesterWuerfel` für die Tests
 
 ### Kampf auswürfeln (`Kampf.java`, `KampfErgebnis.java`)
-- [ ] Bis zu 3 gegen bis zu 2 Würfel
-- [ ] Sortieren, höchster gegen höchsten
-- [ ] Gleichstand: Verteidiger gewinnt
-- [ ] Ergebnis mit Verlusten
+- [ x ] Bis zu 3 gegen bis zu 2 Würfel
+- [ x ] Sortieren, höchster gegen höchsten
+- [ x ] Gleichstand: Verteidiger gewinnt
+- [ x ] Ergebnis mit Verlusten
 
 ### Angreifen im Spiel (`Spiel.java`, `UngueltigerZugException.java`)
-- [ ] Regeln prüfen: eigener Raum, Nachbar, mindestens 2 Studierende
-- [ ] Eigene Exception bei Regelverstoß
-- [ ] Eroberung: Besitzer wechselt, Studierende rücken nach
-- [ ] Blitzangriff
+- [ x ] Regeln prüfen: eigener Raum, Nachbar, mindestens 2 Studierende
+- [ x ] Eigene Exception bei Regelverstoß
+- [ x ] Eroberung: Besitzer wechselt, Studierende rücken nach
+- [ x ] Blitzangriff
 
 ### Nachrücken nach Eroberung (`Spiel.java`, `SpielFenster.java`)
-- [ ] Weitere Studierende nachziehen lassen
-- [ ] Fenster: wie viele sollen nachrücken?
-- [ ] Eroberter Raum ist danach ausgewählt
+- [ x ] Weitere Studierende nachziehen lassen
+- [ x ] Fenster: wie viele sollen nachrücken?
+- [ x ] Eroberter Raum ist danach ausgewählt
 
 ### Verschieben und Zug beenden (`Spiel.java`)
-- [ ] Angriff beenden
-- [ ] Einmal verschieben ins Nachbargebiet
-- [ ] Zug beenden, nächster Fachbereich, Runden zählen
+- [ x ] Angriff beenden
+- [ x ] Einmal verschieben ins Nachbargebiet
+- [ x ] Zug beenden, nächster Fachbereich, Runden zählen
 
 ### Buttons im Fenster (`SpielFenster.java`)
-- [ ] Angreifen, Blitzangriff, Angriff beenden, Verschieben, Zug beenden
-- [ ] Auswahl: eigener Raum gelb, Ziel rot
-- [ ] Fehlermeldungen rot anzeigen
+- [ x ] Angreifen, Blitzangriff, Angriff beenden, Verschieben, Zug beenden
+- [ x ] Auswahl: eigener Raum gelb, Ziel rot
+- [ x ] Fehlermeldungen rot anzeigen
 
 ### Tests Kampf & Zugablauf (`KampfTest.java`, `SpielTest.java`)
-- [ ] Gleichstand
-- [ ] Anzahl Würfel
-- [ ] Eroberung und Nachrücken
-- [ ] Verschieben nur zu Nachbarn
+- [ x ] Gleichstand
+- [ x ] Anzahl Würfel
+- [ x ] Eroberung und Nachrücken
+- [ x ] Verschieben nur zu Nachbarn
 
 ---
 
